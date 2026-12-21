@@ -5,11 +5,12 @@ set -e
 dnf update -y
 dnf install -y httpd curl
 
-# Get the EC2 instance ID using IMDSv2
+# Get EC2 instance ID using IMDSv2
 TOKEN=$(curl -X PUT "http://169.254.169.254/latest/api/token" \
   -H "X-aws-ec2-metadata-token-ttl-seconds: 21600")
 
-INSTANCE_ID=$(curl -H "X-aws-ec2-metadata-token: $TOKEN" \
+INSTANCE_ID=$(curl -f -s \
+  -H "X-aws-ec2-metadata-token: $TOKEN" \
   http://169.254.169.254/latest/meta-data/instance-id)
 
 # Create portfolio webpage
@@ -37,9 +38,9 @@ cat <<EOF > /var/www/html/index.html
 </html>
 EOF
 
-# Start Apache and enable it on boot
-systemctl enable --now httpd
+# Start Apache
+systemctl enable httpd
+systemctl start httpd
 
-# Start Apache and enable it on boot
-systemctl start apache2
-systemctl enable apache2
+echo "User Data execution completed successfully"
+```
